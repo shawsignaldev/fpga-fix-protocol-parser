@@ -1,0 +1,16 @@
+[project]
+name = "fpga-fix-protocol-parser"
+version = "0.1.0"
+description = "FIX protocol parser model for FPGA-oriented market connectivity."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Ephraim Shaw", email = "shawsignaldev@proton.me" }]
+keywords = ['fix', 'fpga', 'parser', 'market-infrastructure']
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
