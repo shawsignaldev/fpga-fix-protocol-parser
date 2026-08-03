@@ -45,7 +45,7 @@ jobs:
       - run: python -m twine check dist/*
       - name: Test extracted source distribution
         run: |
-          mkdir build/sdist-test
+          mkdir -p build/sdist-test
           tar -xzf dist/*.tar.gz -C build/sdist-test --strip-components=1
           cd build/sdist-test
           python -m pip install .

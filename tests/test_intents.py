@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 import pytest
 
@@ -29,7 +29,7 @@ def test_decodes_new_order_single(new_order_bytes):
     assert intent.order_type is OrderType.LIMIT
     assert intent.time_in_force is TimeInForce.DAY
     assert intent.price == FixedPrice(12_550_000_000)
-    assert intent.transact_time == datetime(2026, 8, 3, 13, 30, 0, 123456, tzinfo=UTC)
+    assert intent.transact_time == datetime(2026, 8, 3, 13, 30, 0, 123456, tzinfo=timezone.utc)
 
 
 @pytest.mark.parametrize(
@@ -274,7 +274,7 @@ def test_typed_decoder_rejects_unsupported_message_types(fix_builder, msg_type):
 )
 def test_accepts_canonical_utc_timestamps(fix_builder, wire):
     raw = fix_builder([(35, "D"), (11, "A"), (55, "MU"), (54, 1), (38, 1), (40, 1), (60, wire)])
-    assert decode_intent(parse_message(raw)).transact_time.tzinfo is UTC
+    assert decode_intent(parse_message(raw)).transact_time.tzinfo is timezone.utc
 
 
 @pytest.mark.parametrize(

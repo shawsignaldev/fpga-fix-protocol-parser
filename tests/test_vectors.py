@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import re
+from pathlib import Path
 
 from fpga_fix_protocol_parser.codec import decode_intent, parse_message
 from fpga_fix_protocol_parser.vectors import build_rtl_vectors, write_rtl_vectors
@@ -46,3 +48,17 @@ def test_hex_files_are_one_byte_per_line(tmp_path):
         lines = path.read_text().splitlines()
         assert lines
         assert all(len(line) == 2 and int(line, 16) >= 0 for line in lines)
+
+
+def test_testbench_lengths_match_generated_vectors():
+    testbench = (Path(__file__).parents[1] / "rtl" / "tb_fix_order_entry_parser.sv").read_text(
+        encoding="utf-8"
+    )
+    configured = {
+        name: int(length)
+        for name, length in re.findall(
+            r'send_vector\("vectors/([^".]+)\.hex",\s*(\d+)\)', testbench
+        )
+    }
+
+    assert configured == {vector.name: len(vector.wire) for vector in build_rtl_vectors()}

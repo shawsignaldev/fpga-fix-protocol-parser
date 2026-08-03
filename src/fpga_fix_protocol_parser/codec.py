@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from enum import Enum
 
 from .errors import FailureCode, FixProtocolError
@@ -203,7 +203,7 @@ def _timestamp(value: str, *, tag: int) -> datetime:
     date_text, hour, minute, second, fraction = matched.groups()
     try:
         parsed = datetime.strptime(date_text + hour + minute + second, "%Y%m%d%H%M%S").replace(
-            tzinfo=UTC
+            tzinfo=timezone.utc
         )
     except ValueError as error:
         raise _fail(

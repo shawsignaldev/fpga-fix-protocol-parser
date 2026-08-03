@@ -127,7 +127,7 @@ module tb_fix_order_entry_parser;
         send_vector("vectors/market_sell.hex", 76);
         expect_event(1'b1, 4'd0, 3'd2, 32'd50, 64'd0, 64'h0000000000004d55);
 
-        send_vector("vectors/bad_checksum.hex", 70);
+        send_vector("vectors/bad_checksum.hex", 91);
         expect_event(1'b0, 4'd4, 3'd0, 32'd0, 64'd0, 64'd0);
 
         send_vector("vectors/unsupported_type.hex", 56);
