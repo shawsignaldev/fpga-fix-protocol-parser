@@ -1,7 +1,10 @@
 __pycache__/
 .pytest_cache/
+.ruff_cache/
 *.egg-info/
 .venv/
 build/
 dist/
-.shaw_generated_batch
+*.vcd
+*.fst
+*.out

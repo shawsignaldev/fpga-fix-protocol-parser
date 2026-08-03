@@ -1,14 +1,100 @@
 name: CI
+
 on:
   push:
   pull_request:
+
+permissions:
+  contents: read
+
 jobs:
-  test:
+  python:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: python -m pip install --disable-pip-version-check -e ".[dev]"
+      - run: python -m ruff check .
+      - run: python -m ruff format --check .
+      - run: python -X dev -m pytest -q -W error -p no:cacheprovider
+      - run: python -m compileall -q src tests examples
+
+  package:
+    name: Package integrity
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
         with:
-          python-version: "3.11"
-      - run: python -m pip install -e ".[dev]"
-      - run: python -m pytest -q
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install --disable-pip-version-check build==1.5.0 pytest==9.0.3 twine==6.2.0
+      - run: python -m build
+      - run: python -m twine check dist/*
+      - name: Test extracted source distribution
+        run: |
+          mkdir build/sdist-test
+          tar -xzf dist/*.tar.gz -C build/sdist-test --strip-components=1
+          cd build/sdist-test
+          python -m pip install .
+          python -X dev -m pytest -q -W error -p no:cacheprovider
+      - name: Test installed wheel and console script
+        run: |
+          python -m venv build/wheel-venv
+          build/wheel-venv/bin/python -m pip install dist/*.whl
+          build/wheel-venv/bin/fix-parser --help
+          build/wheel-venv/bin/fix-parser vector --output build/wheel-vectors
+
+  rtl:
+    name: RTL simulation and synthesis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install open-source RTL tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends iverilog yosys
+      - name: Regenerate golden vectors
+        run: |
+          python -m pip install --disable-pip-version-check .
+          fix-parser vector --output vectors
+          git diff --exit-code -- vectors
+      - name: Simulate golden vectors
+        run: |
+          mkdir -p build
+          iverilog -g2012 -Wall -s tb_fix_order_entry_parser -o build/fix-parser-tb \
+            rtl/fix_order_entry_parser.sv rtl/tb_fix_order_entry_parser.sv
+          vvp build/fix-parser-tb
+      - name: Reject invalid parameters
+        run: |
+          iverilog -g2012 -s fix_order_entry_parser \
+            -Pfix_order_entry_parser.MAX_MESSAGE_BYTES=1 \
+            -o build/fix-parser-invalid rtl/fix_order_entry_parser.sv
+          if vvp build/fix-parser-invalid; then
+            echo "invalid parameter set unexpectedly passed"
+            exit 1
+          fi
+      - name: Synthesize and check the core
+        run: >-
+          yosys -p 'read_verilog -sv rtl/fix_order_entry_parser.sv;
+          hierarchy -check -top fix_order_entry_parser;
+          proc; opt; check;
+          synth -top fix_order_entry_parser;
+          check; stat'

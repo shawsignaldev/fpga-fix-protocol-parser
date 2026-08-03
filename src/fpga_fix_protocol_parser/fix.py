@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-
 REQUIRED_ORDER_TAGS = {"35", "55", "54", "38", "44"}
 SIDE_MAP = {"1": "buy", "2": "sell"}
 
@@ -17,7 +16,9 @@ class OrderIntent:
 
 
 def parse_fix(message: str) -> dict[str, str]:
-    normalized = message.replace("|", "")
+    if not isinstance(message, str):
+        raise TypeError("legacy FIX input must be text")
+    normalized = message.replace("|", "\x01")
     fields: dict[str, str] = {}
     for pair in normalized.strip("").split(""):
         if not pair:

@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "vectors": [
+    {
+      "expected": {
+        "price_atoms": 1255000,
+        "quantity": 100,
+        "side": 1,
+        "status": 0,
+        "symbol": "NVDA",
+        "valid": true
+      },
+      "file": "limit_buy.hex",
+      "length": 91,
+      "name": "limit_buy"
+    },
+    {
+      "expected": {
+        "price_atoms": 0,
+        "quantity": 50,
+        "side": 2,
+        "status": 0,
+        "symbol": "MU",
+        "valid": true
+      },
+      "file": "market_sell.hex",
+      "length": 76,
+      "name": "market_sell"
+    },
+    {
+      "expected": {
+        "price_atoms": 0,
+        "quantity": 0,
+        "side": 0,
+        "status": 4,
+        "symbol": "",
+        "valid": false
+      },
+      "file": "bad_checksum.hex",
+      "length": 91,
+      "name": "bad_checksum"
+    },
+    {
+      "expected": {
+        "price_atoms": 0,
+        "quantity": 0,
+        "side": 0,
+        "status": 6,
+        "symbol": "",
+        "valid": false
+      },
+      "file": "unsupported_type.hex",
+      "length": 56,
+      "name": "unsupported_type"
+    },
+    {
+      "expected": {
+        "price_atoms": 0,
+        "quantity": 0,
+        "side": 0,
+        "status": 8,
+        "symbol": "",
+        "valid": false
+      },
+      "file": "price_overflow.hex",
+      "length": 72,
+      "name": "price_overflow"
+    },
+    {
+      "expected": {
+        "price_atoms": 0,
+        "quantity": 0,
+        "side": 0,
+        "status": 1,
+        "symbol": "",
+        "valid": false
+      },
+      "file": "noncanonical_tag.hex",
+      "length": 57,
+      "name": "noncanonical_tag"
+    },
+    {
+      "expected": {
+        "price_atoms": 0,
+        "quantity": 0,
+        "side": 0,
+        "status": 7,
+        "symbol": "",
+        "valid": false
+      },
+      "file": "noncanonical_quantity.hex",
+      "length": 58,
+      "name": "noncanonical_quantity"
+    },
+    {
+      "expected": {
+        "price_atoms": 281474976710655,
+        "quantity": 1,
+        "side": 1,
+        "status": 0,
+        "symbol": "NVDA",
+        "valid": true
+      },
+      "file": "price_48bit_max.hex",
+      "length": 97,
+      "name": "price_48bit_max"
+    },
+    {
+      "expected": {
+        "price_atoms": 0,
+        "quantity": 0,
+        "side": 0,
+        "status": 8,
+        "symbol": "",
+        "valid": false
+      },
+      "file": "price_48bit_overflow.hex",
+      "length": 76,
+      "name": "price_48bit_overflow"
+    }
+  ]
+}
